@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arduino C++ Ikastaroa - Ikasi Programatzen</title>
+    <style>
+        :root {
+            --color-primary: #2180b1;
+            --color-primary-hover: #1a6591;
+            --color-primary-active: #15597f;
+            --color-bg: #f8f9fa;
+            --color-surface: #ffffff;
+            --color-text: #1f2937;
+            --color-text-secondary: #6b7280;
+            --color-border: #e5e7eb;
+            --color-success: #10b981;
+            --color-warning: #f59e0b;
+            --color-error: #ef4444;
+            --color-code-bg: #1f2937;
+            --color-code-text: #f3f4f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background-color: var(--color-surface);
+            border-right: 1px solid var(--color-border);
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid var(--color-border);
+            margin-bottom: 10px;
+        }
+
+        .sidebar-header h1 {
+            font-size: 18px;
+            color: var(--color-primary);
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+        }
+
+        .sidebar-nav {
+            list-style: none;
+        }
+
+        .nav-section {
+            margin-bottom: 10px;
+        }
+
+        .nav-section-title {
+            padding: 10px 20px 5px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            color: var(--color-text);
+            font-size: 14px;
+        }
+
+        .nav-item:hover {
+            background-color: var(--color-bg);
+            border-left-color: var(--color-primary);
+        }
+
+        .nav-item.active {
+            background-color: #e8f4fb;
+            border-left-color: var(--color-primary);
+            color: var(--color-primary);
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h2 {
+            font-size: 22px;
+            color: var(--color-primary);
+        }
+
+        .progress-bar {
+            width: 150px;
+            height: 6px;
+            background-color: var(--color-border);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--color-success);
+            transition: width 0.3s ease;
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+        }
+
+        /* Lesson Content */
+        .lesson-section {
+            display: none;
+        }
+
+        .lesson-section.active {
+            display: block;
+        }
+
+        .lesson-title {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: var(--color-text);
+        }
+
+        .lesson-subtitle {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+            margin-bottom: 30px;
+        }
+
+        .lesson-content {
+            background-color: var(--color-surface);
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid var(--color-border);
+        }
+
+        .lesson-content h3 {
+            font-size: 18px;
+            margin-top: 20px;
+            margin-bottom: 12px;
+            color: var(--color-primary);
+        }
+
+        .lesson-content h3:first-child {
+            margin-top: 0;
+        }
+
+        .lesson-content p {
+            margin-bottom: 12px;
+            color: var(--color-text-secondary);
+            line-height: 1.8;
+        }
+
+        .lesson-content ul, .lesson-content ol {
+            margin-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        .lesson-content li {
+            margin-bottom: 8px;
+            color: var(--color-text-secondary);
+        }
+
+        .code-example {
+            background-color: var(--color-code-bg);
+            color: var(--color-code-text);
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            border: 1px solid #374151;
+        }
+
+        .code-label {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-bottom: 8px;            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .keyword { color: #60a5fa; }
+        .string { color: #34d399; }
+        .number { color: #fbbf24; }
+        .function { color: #a78bfa; }
+        .comment { color: #6b7280; }
+
+        /* Interactive Elements */
+        .interactive-box {
+            background-color: #e8f4fb;
+            border-left: 4px solid var(--color-primary);
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        .interactive-box.warning {
+            background-color: #fef3c7;
+            border-left-color: var(--color-warning);
+        }
+
+        .interactive-box.success {
+            background-color: #d1fae5;
+            border-left-color: var(--color-success);
+        }
+
+        .interactive-box strong {
+            color: var(--color-primary);
+        }
+
+        .interactive-box.warning strong {
+            color: var(--color-warning);
+        }
+
+        .interactive-box.success strong {
+            color: var(--color-success);
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--color-primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-border);
+            color: var(--color-text);
+        }
+
+        .btn-secondary:hover {
+            background-color: #d1d5db;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Quiz Styles */
+        .quiz-container {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .quiz-question {
+            margin-bottom: 15px;
+        }
+
+        .quiz-question label {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quiz-question label:hover {
+            background-color: var(--color-bg);
+        }
+
+        .quiz-question input[type="radio"] {
+            margin-right: 12px;
+            cursor: pointer;
+        }
+
+        .quiz-feedback {
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .quiz-feedback.show {
+            display: block;
+        }
+
+        .quiz-feedback.correct {
+            background-color: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .quiz-feedback.incorrect {
+            background-color: #fee2e2;
+            color: #7f1d1d;
+            border: 1px solid #fca5a5;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--color-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>🚀 Arduino C++</h1>
+                <p>Ikasi elektronika programatzen</p>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Oinarriak</div>
+                    <div class="nav-item active" onclick="loadLesson('intro')">📌 Hasten</div>
+                    <div class="nav-item" onclick="loadLesson('variables')">📊 Aldagaiak eta Motak</div>
+                    <div class="nav-item" onclick="loadLesson('operators')">➕ Eragileak</div>
+                    <div class="nav-item" onclick="loadLesson('functions')">🔧 Funtzioak</div>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Kontrol-Fluxua</div>
+                    <div class="nav-item" onclick="loadLesson('ifelse')">❓ If eta Else</div>
+                    <div class="nav-item" onclick="loadLesson('loops')">🔄 Begiztak (Loops)</div>
+                    <div class="nav-item" onclick="loadLesson('arrays')">📦 Array-ak</div>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Arduino Hardwarea</div>
+                    <div class="nav-item" onclick="loadLesson('pinmodes')">⚡ Pin Moduak</div>
+                    <div class="nav-item" onclick="loadLesson('led')">💡 LED Proiektuak</div>
+                    <div class="nav-item" onclick="loadLesson('buttons')">🔘 Botoiak eta Sarrera</div>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Proiektuak</div>
+                    <div class="nav-item" onclick="loadLesson('project1')">🌈 RGB LED Kontrolagailua</div>
+                    <div class="nav-item" onclick="loadLesson('project2')">🚦 Semaforoa</div>
+                    <div class="nav-item" onclick="loadLesson('project3')">📈 Tenperatura Monitorea</div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="header">
+                <div>
+                    <h2 id="lessonTitle">Arduinorekin Hasten</h2>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </header>
+
+            <div class="content">
+                <!-- Lesson: Introduction -->
+                <div id="lesson-intro" class="lesson-section active">
+                    <h1 class="lesson-title">Arduinorekin Hasten</h1>
+                    <p class="lesson-subtitle">Ongi etorri! Has dezagun elektronika programazioaren munduan zure bidaia.</p>
+                    
+                    <div class="lesson-content">
+                        <h3>Zer da Arduino?</h3>
+                        <p>Arduino kode irekiko elektronika plataforma bat da, proiektu interaktiboak sortzea errazten duena. Hardwarea (mikrokontrolagailu plaka bat) eta softwarea (Arduino IDE) konbinatzen ditu, eta C++ programazio lengoaiaren bertsio sinplifikatu bat erabiltzen du.</p>
+                        
+                        <div class="interactive-box success">
+                            <strong>✓ Jakitea ondo dago:</strong> Arduinori esker, edonork —esperientzia izan edo ez— elektronika proiektu harrigarriak azkar eta erraz eraiki ditzake!
+                        </div>
+
+                        <h3>Arduino Programaren Egitura</h3>
+                        <p>Arduino programa bakoitzak ("sketch" deitua) bi funtsezko funtzio ditu:</p>
+                        
+                        <div class="code-label">Oinarrizko Arduino Egitura</div>
+                        <div class="code-example"><span class="keyword">void</span> <span class="function">setup</span>() {
+  <span class="comment">// Kode hau BEHIN exekutatzen da Arduino abiaraztean</span>
+  <span class="comment">// Erabili hau ezarpenak hasieratzeko</span>
+}
+
+<span class="keyword">void</span> <span class="function">loop</span>() {
+  <span class="comment">// Kode hau behin eta berriz exekutatzen da, betirako</span>
+  <span class="comment">// Hemen doa zure programa nagusiaren logika</span>
+}                        </div>
+
+                        <h3>setup() eta loop() ulertzen</h3>
+                        <ul>
+                            <li><strong>setup():</strong> Arduinoa pizten denean behin exekutatzen da. Ezin hobea konfiguraziorako!</li>
+                            <li><strong>loop():</strong> Behin eta berriz exekutatzen da. Zure Arduino programaren "bihotza" da.</li>
+                        </ul>
+                        
+                        <div class="interactive-box">
+                            <strong>💡 Pentsatu honela:</strong> setup() eskola aurretik janztea bezala da (behin gertatzen da), eta loop() pasilloetatik takilak begiratzen ibiltzea bezala da (behin eta berriz egiten da).
+                        </div>
+
+                        <h3>Zure Lehen Adibide Reala</h3>
+                        <p>Jar dezagun integratutako LEDa kliska egiten! LED_BUILTIN zure Arduino plakako argi bat da.</p>
+                        
+                        <div class="code-label">Lehen Sketch-a - LED Kliskaria</div>
+                        <div class="code-example"><span class="keyword">void</span> <span class="function">setup</span>() {
+  <span class="function">pinMode</span>(<span class="number">13</span>, <span class="keyword">OUTPUT</span>);  <span class="comment">// 13. pina irteerarako da</span>
+}
+
+<span class="keyword">void</span> <span class="function">loop</span>() {
+  <span class="function">digitalWrite</span>(<span class="number">13</span>, <span class="keyword">HIGH</span>);   <span class="comment">// Piztu LEDa</span>
+  <span class="function">delay</span>(<span class="number">1000</span>);              <span class="comment">// Itxaron 1000 milisegundo (segundo 1)</span>
+  <span class="function">digitalWrite</span>(<span class="number">13</span>, <span class="keyword">LOW</span>);    <span class="comment">// Itzali LEDa</span>
+  <span class="function">delay</span>(<span class="number">1000</span>);              <span class="comment">// Itxaron segundo 1</span>
+}                        </div>
+                        
+                        <div class="interactive-box">
+                            <strong>📌 Zer gertatzen da:</strong> LEDa piztu eta itzali egingo da, egoera bakoitzak segundo bat iraunez!
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="loadLesson('variables')">Hurrengoa: Aldagaiak →</button>
+                    </div>
+                </div>
+
+                <!-- Lesson: Variables -->
+                <div id="lesson-variables" class="lesson-section">
+                    <h1 class="lesson-title">Aldagaiak eta Datu Motak</h1>
+                    <p class="lesson-subtitle">Gorde eta erabili informazioa zure programetan</p>
+                    
+                    <div class="lesson-content">
+                        <h3>Zer da Aldagai bat?</h3>
+                        <p>Aldagai bat balio bat gordetzen duen ontzi bat da. Pentsatu etiketatutako kaxa bat dela, non informazioa jarri eta geroago berreskura dezakezun.</p>
+
+                        <h3>Datu Mota Ohikoak</h3>
+                        <ul>
+                            <li><strong>int</strong> - Zenbaki osoak (Integer): -32,768-tik 32,767-ra</li>
+                            <li><strong>float</strong> - Zenbaki hamartarrak: 3.14, 2.5, -0.1</li>
+                            <li><strong>boolean</strong> - Egia (true) edo Gezurra (false)</li>
+                            <li><strong>char</strong> - Karaktere bakarra: 'A', 'x', '5'</li>
+                        </ul>
+
+                        <h3>Aldagaiak Sortzen</h3>
+                        <p>Oinarrizko sintaxia hau da: <strong>datuMota aldagaiIzena = balioa;</strong></p>
+                        
+                        <div class="code-label">Aldagaien Adibideak</div>
+                        <div class="code-example"><span class="keyword">int</span> ledPin = <span class="number">13</span>;           <span class="comment">// Zenbaki osoa</span>
+<span class="keyword">int</span> brightness = <span class="number">255</span>;      <span class="comment">// 0-255 distirarako</span>
+<span class="keyword">float</span> temperature = <span class="number">25.5</span>;  <span class="comment">// Zenbaki hamartarra</span>
+<span class="keyword">boolean</span> isLedOn = <span class="keyword">true</span>;    <span class="comment">// Egia edo Gezurra</span>
+<span class="keyword">char</span> letter = <span class="string">'A'</span>;         <span class="comment">// Karaktere bakarra</span>                        </div>
+
+                        <h3>Aldagaiak Programan Erabiltzen</h3>
+                        <p>Aldagai bat sortu ondoren, zure kode osoan erabil dezakezu:</p>
+                        
+                        <div class="code-label">Aldagaiak Praktikan Erabiltzen</div>
+                        <div class="code-example"><span class="keyword">int</span> ledPin = <span class="number">13</span>;
+<span class="keyword">int</span> delayTime = <span class="number">500</span>;
+
+<span class="keyword">void</span> <span class="function">setup</span>() {
+  <span class="function">pinMode</span>(ledPin, <span class="keyword">OUTPUT</span>);
+}
+
+<span class="keyword">void</span> <span class="function">loop</span>() {
+  <span class="function">digitalWrite</span>(ledPin, <span class="keyword">HIGH</span>);
+  <span class="function">delay</span>(delayTime);
+  <span class="function">digitalWrite</span>(ledPin, <span class="keyword">LOW</span>);
+  <span class="function">delay</span>(delayTime);
+}                        </div>
+
+                        <div class="interactive-box warning">
+                            <strong>⚠️ Aldagaien Arauak:</strong>
+                            <ul>
+                                <li>Aldagaien izenek maiuskulak eta minuskulak bereizten dituzte (ledPin ≠ ledpin)</li>
+                                <li>Izenek ezin dute tarterik izan (erabili nireAldagaia, ez nire Aldagaia)</li>
+                                <li>Mota deklaratu behar da erabili aurretik</li>
+                                <li>Beti amaitu instrukzioak puntu eta komarekin (;)</li>
+                            </ul>
+                        </div>
+
+                        <h3>Galdetegi Azkarra</h3>
+                        <div class="quiz-container">
+                            <div class="quiz-question">
+                                <p><strong>Zein datu mota erabili beharko zenuke 23.5 bezalako tenperatura baterako?</strong></p>
+                                <label><input type="radio" name="q1" value="a"> int</label>
+                                <label><input type="radio" name="q1" value="b"> float</label>
+                                <label><input type="radio" name="q1" value="c"> boolean</label>
+                                <button class="btn btn-secondary" onclick="checkQuiz('q1', 'b', 'Zuzen! Erabili float zenbaki hamartarretarako.')">Egiaztatu Erantzuna</button>
+                                <div class="quiz-feedback"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="loadLesson('intro')">← Atzera: Hasten</button>
+                        <button class="btn btn-primary" onclick="loadLesson('operators')">Hurrengoa: Eragileak →</button>
+                    </div>
+                </div>
+
+                <!-- Lesson: Operators -->
+                <div id="lesson-operators" class="lesson-section">
+                    <h1 class="lesson-title">Eragileak</h1>
+                    <p class="lesson-subtitle">Egin kalkuluak eta konparazioak</p>
+                    
+                    <div class="lesson-content">
+                        <h3>Eragile Aritmetikoak</h3>
+                        <p>Erabili hauek matematika egiteko!</p>
+                        
+                        <div class="code-label">Eragiketa Aritmetikoak</div>
+                        <div class="code-example"><span class="keyword">int</span> a = <span class="number">10</span>;
+<span class="keyword">int</span> b = <span class="number">3</span>;
+
+<span class="keyword">int</span> sum = a + b;           <span class="comment">// 13 (batuketa)</span>
+<span class="keyword">int</span> difference = a - b;   <span class="comment">// 7 (kenketa)</span>
+<span class="keyword">int</span> product = a * b;      <span class="comment">// 30 (biderketa)</span>
+<span class="keyword">int</span> quotient = a / b;     <span class="comment">// 3 (zatiketa)</span>
+<span class="keyword">int</span> remainder = a % b;    <span class="comment">// 1 (modulua - hondarra)</span>                        </div>
+
+                        <h3>Konparazio Eragileak</h3>
+                        <p>Hauek egia (true) edo gezurra (false) itzultzen dute. Oso erabilgarriak erabakiak hartzeko!</p>
+                        
+                        <div class="code-label">Konparazioak</div>
+                        <div class="code-example"><span class="keyword">int</span> sensor = <span class="number">50</span>;
+
+<span class="comment">// Berdina eta Ezberdina</span>
+sensor == <span class="number">50</span>      <span class="comment">// true (berdina)</span>
+sensor != <span class="number">30</span>      <span class="comment">// true (ezberdina)</span>
+
+<span class="comment">// Handiagoa eta Txikiagoa</span>
+sensor > <span class="number">30</span>       <span class="comment">// true</span>
+sensor < <span class="number">60</span>       <span class="comment">// true</span>
+sensor >= <span class="number">50</span>      <span class="comment">// true</span>
+sensor <= <span class="number">50</span>      <span class="comment">// true</span>                        </div>
+
+                        <h3>Inkrementua eta Dekrementua</h3>
+                        <p>Bide azkarra 1 gehitzeko edo kentzeko:</p>
+                        
+                        <div class="code-label">Inkrementua eta Dekrementua</div>
+                        <div class="code-example"><span class="keyword">int</span> counter = <span class="number">5</span>;
+counter++;     <span class="comment">// counter 6 bihurtzen da</span>
+counter--;     <span class="comment">// counter 5 bihurtzen da</span>
+counter += <span class="number">3</span>;  <span class="comment">// counter 8 bihurtzen da (counter = counter + 3)</span>
+counter -= <span class="number">2</span>;  <span class="comment">// counter 6 bihurtzen da (counter = counter - 2)</span>                        </div>
+                        
+                        <div class="interactive-box">
+                            <strong>💡 Aholkua:</strong> counter++ eta counter = counter + 1 gauza bera dira, baina laburragoa!
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="loadLesson('variables')">← Atzera: Aldagaiak</button>
+                        <button class="btn btn-primary" onclick="loadLesson('functions')">Hurrengoa: Funtzioak →</button>
+                    </div>
+                </div>
+
+                <!-- Lesson: Functions -->
+                <div id="lesson-functions" class="lesson-section">
+                    <h1 class="lesson-title">Funtzioak</h1>
+                    <p class="lesson-subtitle">Berrerabili kodea funtzioekin</p>
+                    
+                    <div class="lesson-content">
+                        <h3>Zer da Funtzio bat?</h3>
+                        <p>Funtzio bat zeregin zehatz bat betetzen duen kode bloke berrerabilgarria da. Kode bera hainbat aldiz idatzi beharrean, idatzi behin funtzio batean eta erabili behar duzunean!</p>
+
+                        <h3>Zure Funtzioa Sortzen</h3>
+                        <div class="code-label">Funtzioaren Sintaxia</div>
+                        <div class="code-example"><span class="keyword">returnType funtzioIzena</span>(parametroak) {
+  <span class="comment">// Exekutatzeko kodea</span>
+  <span class="keyword">return</span> balioa;  <span class="comment">// (itzulera mota void ez bada)</span>
+}                        </div>
+
+                        <h3>Adibide Praktikoa</h3>
+                        <p>Sor dezagun bi zenbaki batzen dituen eta emaitza itzultzen duen funtzio bat:</p>
+                        
+                        <div class="code-label">Balio bat Itzultzen duen Funtzioa</div>
+                        <div class="code-example"><span class="keyword">int</span> <span class="function">addNumbers</span>(<span class="keyword">int</span> a, <span class="keyword">int</span> b) {
+  <span class="keyword">int</span> result = a + b;
+  <span class="keyword">return</span> result;  <span class="comment">// Emaitza itzuli</span>
+}
+
+<span class="keyword">void</span> <span class="function">loop</span>() {
+  <span class="keyword">int</span> answer = <span class="function">addNumbers</span>(<span class="number">5</span>, <span class="number">3</span>);
+  <span class="comment">// answer = 8</span>
+}                        </div>
+
+                        <h3>Itzulera Baliorik Gabeko Funtzioa (void)</h3>
+                        <p>Batzuetan funtzio batek zerbait EGITEA nahi duzu, ez balio bat itzultzea:</p>
+                        
+                        <div class="code-label">LED Kontrol Funtzioa</div>
+                        <div class="code-example"><span class="keyword">void</span> <span class="function">blinkLED</span>(<span class="keyword">int</span> pin, <span class="keyword">int</span> times) {
+  <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i < times; i++) {
+    <span class="function">digitalWrite</span>(pin, <span class="keyword">HIGH</span>);
+    <span class="function">delay</span>(<span class="number">500</span>);
+    <span class="function">digitalWrite</span>(pin, <span class="keyword">LOW</span>);
+    <span class="function">delay</span>(<span class="number">500</span>);
+  }
+}
+
+<span class="keyword">void</span> <span class="function">setup</span>() {
+  <span class="function">pinMode</span>(<span class="number">13</span>, <span class="keyword">OUTPUT</span>);
+  <span class="function">blinkLED</span>(<span class="number">13</span>, <span class="number">5</span>);  <span class="comment">// Kliska 5 aldiz!</span>
+}                        </div>
+
+                        <div class="interactive-box success">
+                            <strong>✓ Funtzioen onurak:</strong>
+                            <ul>
+                                <li>Idatzi kodea behin, erabili askotan</li>
+                                <li>Kodea irakurtzeko eta ulertzeko errazagoa da</li>
+                                <li>Akatsak konpontzea errazagoa da</li>
+                                <li>Errepikapen gutxiago = akats gutxiago</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="loadLesson('operators')">← Atzera: Eragileak</button>
+                        <button class="btn btn-primary" onclick="loadLesson('ifelse')">Hurrengoa: If eta Else →</button>
+                    </div>
+                </div>
+
+                <!-- Lesson: If & Else -->
+                <div id="lesson-ifelse" class="lesson-section">
+                    <h1 class="lesson-title">If eta Else Aginduak</h1>
+                    <p class="lesson-subtitle">Hartu erabakiak zure kodean</p>
+                    
+                    <div class="lesson-content">
+                        <h3>Erabakiak hartzen 'if' erabiliz</h3>
+                        <p><strong>if</strong> aginduak zure kodeari erabakiak hartzen uzten dio baldintzen arabera. Baldintza egia bada, kodea exekutatzen da. Gezurra bada, saltatu egiten du.</p>
+                        
+                        <div class="code-label">if Agindu Sinplea</div>
+                        <div class="code-example"><span class="keyword">if</span> (baldintza) {
+  <span class="comment">// Kode hau baldintza egia bada bakarrik exekutatzen da</span>
+}                        </div>
+
+                        <h3>Benetako Adibidea</h3>
+                        <div class="code-label">Tenperatura Egiaztatzen</div>
+                        <div class="code-example"><span class="keyword">int</span> temperature = <span class="number">28</span>;
+
+<span class="keyword">if</span> (temperature > <span class="number">25</span>) {
+  <span class="comment">// Hau exekutatzen da 28 > 25 egia delako!</span>
+  <span class="function">Serial.println</span>(<span class="string">"Bero egiten du!"</span>);
+}                        </div>
+
+                        <h3>If eta Else Elkarrekin</h3>
+                        <p>Erabili <strong>else</strong> baldintza gezurra denean zer gertatzen den kudeatzeko:</p>
+                        
+                        <div class="code-label">If eta Else Adibidea</div>
+                        <div class="code-example"><span class="keyword">int</span> sensorValue = <span class="number">50</span>;
+
+<span class="keyword">if</span> (sensorValue > <span class="number">100</span>) {
+  <span class="function">digitalWrite</span>(<span class="number">13</span>, <span class="keyword">HIGH</span>);  <span class="comment">// Piztu LEDa</span>
+} <span class="keyword">else</span> {
+  <span class="function">digitalWrite</span>(<span class="number">13</span>, <span class="keyword">LOW</span>);   <span class="comment">// Itzali LEDa</span>
+}                        </div>
+
+                        <h3>Hainbat Baldintza 'else if' erabiliz</h3>
+                        <p>Egiaztatu hainbat baldintza ordenan:</p>
+                        
+                        <div class="code-label">Habiaratutako Baldintzak</div>
+                        <div class="code-example"><span class="keyword">int</span> brightness = <span class="number">150</span>;
+
+<span class="keyword">if</span> (brightness < <span class="number">85</span>) {
+  <span class="function">Serial.println</span>(<span class="string">"Iluna"</span>);
+} <span class="keyword">else if</span> (brightness < <span class="number">170</span>) {
+  <span class="function">Serial.println</span>(<span class="string">"Ertaina"</span>);
+} <span class="keyword">else</span> {
+  <span class="function">Serial.println</span>(<span class="string">"Argia"</span>);
+}
+<span class="comment">// "Ertaina" inprimatzen du</span>                        </div>
+
+                        <h3>Baldintzak Konbinatzen</h3>
+                        <p>Erabili <strong>&&</strong> (ETA) eta <strong>||</strong> (EDO) baldintzak konbinatzeko:</p>
+                        
+                        <div class="code-label">Eragile Logikoak</div>
+                        <div class="code-example"><span class="keyword">int</span> light = <span class="number">100</span>;
+<span class="keyword">int</span> temp = <span class="number">30</span>;
+
+<span class="comment">// AND (ETA) - biek egia izan behar dute</span>
+<span class="keyword">if</span> (light > <span class="number">50</span> && temp > <span class="number">25</span>) {
+  <span class="function">digitalWrite</span>(<span class="number">13</span>, <span class="keyword">HIGH</span>);
+}
+
+<span class="comment">// OR (EDO) - gutxienez bat egia izan behar da</span>
+<span class="keyword">if</span> (light < <span class="number">20</span> || temp > <span class="number">35</span>) {
+  <span class="function">digitalWrite</span>(<span class="number">12</span>, <span class="keyword">HIGH</span>);
+}                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="loadLesson('functions')">← Atzera: Funtzioak</button>
+                        <button class="btn btn-primary" onclick="loadLesson('loops')">Hurrengoa: Begiztak →</button>
+                    </div>
+                </div>
+
+                <!-- Lesson: Loops -->
+                <div id="lesson-loops" class="lesson-section">
+                    <h1 class="lesson-title">Begiztak (Loops)</h1>
+                    <p class="lesson-subtitle">Errepikatu kodea automatikoki</p>
+                    
+                    <div class="lesson-content">
+                        <h3>For Begiztak</h3>
+                        <p>Erabili <strong>for</strong> begizta bat zerbait zenbat aldiz errepikatu behar den zehazki dakizunean:</p>
+                        
+                        <div class="code-label">For Begiztaren Sintaxia</div>
+                        <div class="code-example"><span class="keyword">for</span> (hasieratzea; baldintza; inkrementua) {
+  <span class="comment">// Errepikatzen den kodea</span>
+}                        </div>
+
+                        <div class="code-label">10 Aldiz Kliskatzen</div>
+                        <div class="code-example"><span class="keyword">void</span> <span class="function">loop</span>() {
+  <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i < <span class="number">10</span>; i++) {
+    <span class="function">digitalWrite</span>(<span class="number">13</span>, <span class="keyword">HIGH</span>);
+    <span class="function">delay</span>(<span class="number">200</span>);
+    <span class="function">digitalWrite</span>(<span class="number">13</span>, <span class="keyword">LOW</span>);
+    <span class="function">delay</span>(<span class="number">200</span>);
+  }
+  <span class="function">delay</span>(<span class="number">2000</span>);  <span class="comment">// Pausa hurrengo txandaren aurretik</span>
+}                        </div>
+
+                        <div class="interactive-box">
+                            <strong>💡 for begizta aztertzen:</strong>
+                            <ul>
+                                <li><strong>int i = 0;</strong> - Hasi i = 0 denean</li>
+                                <li><strong>i < 10;</strong> - Jarraitu i 10 baino txikiagoa den bitartean</li>
+                                <li><strong>i++</strong> - Gehitu 1 i-ri iterazio bakoitzaren ondoren</li>
+                            </ul>
+                        </div>
+
+                        <h3>While Begiztak</h3>
+                        <p>Erabili <strong>while</strong> begizta zenbat aldiz errepikatu behar den ziur ez zaudenean:</p>
+                        
+                        <div class="code-label">While Begizta Adibidea</div>
+                        <div class="code-example"><span class="keyword">int</span> counter = <span class="number">0</span>;
+
+<span class="keyword">while</span> (counter < <span class="number">100</span>) {
+  <span class="function">digitalWrite</span>(<span class="number">13</span>, <span class="keyword">HIGH</span>);
+  <span class="function">delay</span>(<span class="number">100</span>);
+  <span class="function">digitalWrite</span>(<span class="number">13</span>, <span class="keyword">LOW</span>);
+  <span class="function">delay</span>(<span class="number">100</span>);
+  counter++;  <span class="comment">// Handitu kontagailua</span>
+}                        </div>
+
+                        <h3>Begizta Infinituak</h3>
+                        <p>Batzuetan kodea betirako exekutatzea nahi duzu (begizta nagusia bezala). Erabili <strong>while(true)</strong>:</p>
+                        
+                        <div class="code-label">Begizta Infinitua</div>
+                        <div class="code-example"><span class="keyword">while</span> (<span class="keyword">true</span>) {
+  <span class="comment">// Kode hau betirako errepikatzen da</span>
+  <span class="function">Serial.println</span>(<span class="string">"Kaixo!"</span>);
+  <span class="function">delay</span>(<span class="number">1000</span>);
+}                        </div>
+
+                        <div class="interactive-box warning">
+                            <strong>⚠️ Kontuz!</strong> Kontuz ibili while begiztekin - ziurtatu baldintza azkenean faltsu bihurtzen dela, edo zure programa trabatu egingo da!
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="loadLesson('ifelse')">← Atzera: If eta Else</button>
+                        <button class="btn btn-primary" onclick="loadLesson('arrays')">Hurrengoa: Array-ak →</button>
+                    </div>
+                </div>
+
+                <!-- Lesson: Arrays -->
+                <div id="lesson-arrays" class="lesson-section">
+                    <h1 class="lesson-title">Array-ak</h1>
+                    <p class="lesson-subtitle">Gorde hainbat balio elkarrekin</p>
+                    
+                    <div class="lesson-content">
+                        <h3>Zer da Array bat?</h3>
+                        <p>Array bat balio zerrenda bat bezalakoa da, denak izen berarekin. Aldagai bereiziak izan beharrean, erlazionatutako datuak taldekatu ditzakezu:</p>
+                        
+                        <div class="code-label">Array bat Sortzen</div>
+                        <div class="code-example"><span class="comment">// Sortu 5 zenbaki osoko array bat</span>
+<span class="keyword">int</span> pins[<span class="number">5</span>] = {<span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>, <span class="number">6</span>};
+
+<span class="comment">// LED distira balioen array-a</span>
+<span class="keyword">int</span> brightness[<span class="number">3</span>] = {<span class="number">100</span>, <span class="number">150</span>, <span class="number">200</span>};                        </div>
+
+                        <h3>Array Balioak Erabiltzen</h3>
+                        <p>Sartu elementuetara haien posizioa (indizea) erabiliz, 0-tik hasita:</p>
+                        
+                        <div class="code-label">Array Elementuetara Sartzen</div>
+                        <div class="code-example"><span class="keyword">int</span> pins[<span class="number">5</span>] = {<span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>, <span class="number">6</span>};
+
+<span class="comment">// Lortu elementu indibidualak</span>
+<span class="keyword">int</span> firstPin = pins[<span class="number">0</span>];      <span class="comment">// 2</span>
+<span class="keyword">int</span> secondPin = pins[<span class="number">1</span>];     <span class="comment">// 3</span>
+<span class="keyword">int</span> lastPin = pins[<span class="number">4</span>];      <span class="comment">// 6</span>
+
+<span class="comment">// Aldatu balio bat</span>
+pins[<span class="number">2</span>] = <span class="number">10</span>;             <span class="comment">// Orain pins[2] 10 da</span>                        </div>
+
+                        <h3>Array-ak Begiztekin (Konbinazio Perfektua!)</h3>
+                        <p>Erabili begiztak array bateko elementu guztiekin lan egiteko:</p>
+                        
+                        <div class="code-label">Piztu Hainbat LED</div>
+                        <div class="code-example"><span class="keyword">int</span> ledPins[<span class="number">4</span>] = {<span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>};
+
+<span class="keyword">void</span> <span class="function">setup</span>() {
+  <span class="comment">// Ezarri pin guztiak irteera gisa begizta batekin</span>
+  <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i < <span class="number">4</span>; i++) {
+    <span class="function">pinMode</span>(ledPins[i], <span class="keyword">OUTPUT</span>);
+  }
+}
+
+<span class="keyword">void</span> <span class="function">loop</span>() {
+  <span class="comment">// Piztu LED guztiak banan-banan</span>
+  <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i < <span class="number">4</span>; i++) {
+    <span class="function">digitalWrite</span>(ledPins[i], <span class="keyword">HIGH</span>);
+    <span class="function">delay</span>(<span class="number">500</span>);
+  }
+}                        </div>
+
+                        <div class="interactive-box success">
+                            <strong>✓ Gogoratu:</strong> Array indizeak 0-n hasten dira! Beraz, 4 elementuko array batek 0, 1, 2 eta 3 indizeak ditu.
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="loadLesson('loops')">← Atzera: Begiztak</button>
+                        <button class="btn btn-primary" onclick="loadLesson('pinmodes')">Hurrengoa: Pin Moduak →</button>
+                    </div>
+                </div>
+
+                <!-- Lesson: Pin Modes -->
+                <div id="lesson-pinmodes" class="lesson-section">
+                    <h1 class="lesson-title">Pin Moduak eta Sarrera/Irteera Digitala</h1>
+                    <p class="lesson-subtitle">Arduino hardware sarrerak eta irteerak kontrolatzen</p>
+                    
+                    <div class="lesson-content">
+                        <h3>Arduino Pinak</h3>
+                        <p>Arduino plakek kontrolatu ditzakezun hainbat pin dituzte. Seinale elektrikoak bidali edo jaso ditzaketen etengailu txikiak bezalakoak dira.</p>
+
+                        <h3>Pin Digitalak vs Analogikoak</h3>
+                        <ul>
+                            <li><strong>Pin Digitalak (0-13):</strong> ON edo OFF bakarrik (HIGH edo LOW)</li>
+                            <li><strong>Pin Analogikoak (A0-A5):</strong> Irakurri 0-1023 arteko balioak (sentsoreetarako)</li>
+                        </ul>
+
+                        <h3>Pin Moduak Ezarriz</h3>
+                        <p>Pin bat erabili aurretik, esan Arduinori zertarako den:</p>
+                        
+                        <div class="code-label">pinMode() Funtzioa</div>
+                        <div class="code-example"><span class="function">pinMode</span>(pin, <span class="keyword">OUTPUT</span>);  <span class="comment">// Pinak korrontea bidaltzen du (LED, motorra)</span>
+<span class="function">pinMode</span>(pin, <span class="keyword">INPUT</span>);   <span class="comment">// Pinak seinalea jasotzen du (botoia, sentsorea)</span>                        </div>
+
+                        <h3>Irteera Digitala - Gauzak Piztu/Itzali</h3>
+                        <p>Erabili <strong>digitalWrite()</strong> pin batera korrontea bidaltzeko:</p>
+                        
+                        <div class="code-label">digitalWrite() Adibideak</div>
+                        <div class="code-example"><span class="function">digitalWrite</span>(<span class="number">13</span>, <span class="keyword">HIGH</span>);  <span class="comment">// Piztu LEDa (bidali 5V)</span>
+<span class="function">digitalWrite</span>(<span class="number">13</span>, <span class="keyword">LOW</span>);   <span class="comment">// Itzali LEDa (bidali 0V)</span>                        </div>
+
+                        <h3>Sarrera Digitala - Botoiak Irakurtzen</h3>
+                        <p>Erabili <strong>digitalRead()</strong> botoi bat sakatuta dagoen detektatzeko:</p>
+                        
+                        <div class="code-label">digitalRead() Adibidea</div>
+                        <div class="code-example"><span class="keyword">int</span> buttonPin = <span class="number">2</span>;
+
+<span class="keyword">void</span> <span class="function">setup</span>() {
+  <span class="function">pinMode</span>(buttonPin, <span class="keyword">INPUT</span>);
+}
+
+<span class="keyword">void</span> <span class="function">loop</span>() {
+  <span class="keyword">int</span> buttonState = <span class="function">digitalRead</span>(buttonPin);
+  
+  <span class="keyword">if</span> (buttonState == <span class="keyword">HIGH</span>) {
+    <span class="comment">// Botoia sakatuta!</span>
+  }
+}                        </div>
+
+                        <h3>Irteera Analogikoa - PWM (Distira Kontrola)</h3>
+                        <p>Erabili <strong>analogWrite()</strong> distira kontrolatzeko (0-255):</p>
+                        
+                        <div class="code-label">analogWrite() Adibidea</div>
+                        <div class="code-example"><span class="function">analogWrite</span>(<span class="number">9</span>, <span class="number">255</span>);   <span class="comment">// LED distira osoa</span>
+<span class="function">analogWrite</span>(<span class="number">9</span>, <span class="number">128</span>);   <span class="comment">// LED distira erdia</span>
+<span class="function">analogWrite</span>(<span class="number">9</span>, <span class="number">0</span>);     <span class="comment">// LED itzalita</span>                        </div>
+
+                        <h3>Sarrera Analogikoa - Sentsoreak Irakurtzen</h3>
+                        <p>Erabili <strong>analogRead()</strong> sentsoreetatik balioak neurtzeko:</p>
+                        
+                        <div class="code-label">analogRead() Adibidea</div>
+                        <div class="code-example"><span class="keyword">void</span> <span class="function">loop</span>() {
+  <span class="keyword">int</span> sensorValue = <span class="function">analogRead</span>(<span class="keyword">A0</span>);  <span class="comment">// Irakurri A0 pin analogikoa</span>
+  <span class="comment">// Balioa 0 eta 1023 artean dago</span>
+  
+  <span class="keyword">if</span> (sensorValue > <span class="number">500</span>) {
+    <span class="comment">// Sentsoreak zerbait detektatu du!</span>
+  }
+}                        </div>
+
+                        <div class="interactive-box">
+                            <strong>💡 Erreferentzia Azkarra:</strong>
+                            <table style="width: 100%; margin-top: 10px;">
+                                <tr style="border-bottom: 1px solid #4b5563;">
+                                    <td><strong>Funtzioa</strong></td>
+                                    <td><strong>Helburua</strong></td>
+                                </tr>
+                                <tr style="border-bottom: 1px solid #4b5563;">
+                                    <td>pinMode(pin, mode)</td>
+                                    <td>Ezarri pina INPUT edo OUTPUT gisa</td>
+                                </tr>
+                                <tr style="border-bottom: 1px solid #4b5563;">
+                                    <td>digitalWrite(pin, value)</td>
+                                    <td>Bidali HIGH edo LOW pin digitalera</td>
+                                </tr>
+                                <tr style="border-bottom: 1px solid #4b5563;">
+                                    <td>digitalRead(pin)</td>
+                                    <td>Irakurri HIGH edo LOW pin digitaletik</td>
+                                </tr>
+                                <tr style="border-bottom: 1px solid #4b5563;">
+                                    <td>analogWrite(pin, value)</td>
+                                    <td>Bidali 0-255 balioa (distira)</td>
+                                </tr>
+                                <tr>
+                                    <td>analogRead(pin)</td>
+                                    <td>Irakurri 0-1023 balioa sentsoretik</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="loadLesson('arrays')">← Atzera: Array-ak</button>
+                        <button class="btn btn-primary" onclick="loadLesson('led')">Hurrengoa: LED Proiektuak →</button>
+                    </div>
+                </div>
+
+                <!-- Lesson: LED Projects -->
+                <div id="lesson-led" class="lesson-section">
+                    <h1 class="lesson-title">LED Proiektuak</h1>
+                    <p class="lesson-subtitle">Adibide praktikoak LEDekin</p>
+                    
+                    <div class="lesson-content">
+                        <h3>1. Proiektua: Kliska Sinplea</h3>
+                        <p>Oinarrizkoen LED proiektua - LED bat piztu eta itzali:</p>
+                        
+                        <div class="code-label">LED Kliskari Kode Osoa</div>
+                        <div class="code-example"><span class="keyword">int</span> ledPin = <span class="number">13</span>;
+
+<span class="keyword">void</span> <span class="function">setup</span>() {
+  <span class="function">pinMode</span>(ledPin, <span class="keyword">OUTPUT</span>);
+}
+
+<span class="keyword">void</span> <span class="function">loop</span>() {
+  <span class="function">digitalWrite</span>(ledPin, <span class="keyword">HIGH</span>);  <span class="comment">// Piztu</span>
+  <span class="function">delay</span>(<span class="number">1000</span>);                <span class="comment">// Itxaron segundo 1</span>
+  <span class="function">digitalWrite</span>(ledPin, <span class="keyword">LOW</span>);   <span class="comment">// Itzali</span>
+  <span class="function">delay</span>(<span class="number">1000</span>);                <span class="comment">// Itxaron segundo 1</span>
+}                        </div>
+
+                        <h3>2. Proiektua: LED Lausotzea (PWM Kontrola)</h3>
+                        <p>Egin LED bat leunki piztu eta itzali distira kontrola erabiliz:</p>
+                        
+                        <div class="code-label">LED Lausotze Kodea</div>
+                        <div class="code-example"><span class="keyword">int</span> ledPin = <span class="number">9</span>;  <span class="comment">// PWM pina izan behar du (3,5,6,9,10,11)</span>
+
+<span class="keyword">void</span> <span class="function">setup</span>() {
+  <span class="function">pinMode</span>(ledPin, <span class="keyword">OUTPUT</span>);
+}
+
+<span class="keyword">void</span> <span class="function">loop</span>() {
+  <span class="comment">// Lausotu (pizten)</span>
+  <span class="keyword">for</span> (<span class="keyword">int</span> brightness = <span class="number">0</span>; brightness <= <span class="number">255</span>; brightness++) {
+    <span class="function">analogWrite</span>(ledPin, brightness);
+    <span class="function">delay</span>(<span class="number">10</span>);
+  }
+  
+  <span class="comment">// Lausotu (itzaltzen)</span>
+  <span class="keyword">for</span> (<span class="keyword">int</span> brightness = <span class="number">255</span>; brightness >= <span class="number">0</span>; brightness--) {
+    <span class="function">analogWrite</span>(ledPin, brightness);
+    <span class="function">delay</span>(<span class="number">10</span>);
+  }
+}                        </div>
+
+                        <h3>3. Proiektua: Hainbat LED Sekuentzia</h3>
+                        <p>Piztu hainbat LED sekuentzian (argi korrikalari bat bezala):</p>
+                        
+                        <div class="code-label">Hainbat LED Sekuentzia</div>
+                        <div class="code-example"><span class="keyword">int</span> leds[<span class="number">4</span>] = {<span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>};
+
+<span class="keyword">void</span> <span class="function">setup</span>() {
+  <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i < <span class="number">4</span>; i++) {
+    <span class="function">pinMode</span>(leds[i], <span class="keyword">OUTPUT</span>);
+  }
+}
+
+<span class="keyword">void</span> <span class="function">loop</span>() {
+  <span class="comment">// Piztu LED bat aldiko</span>
+  <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i < <span class="number">4</span>; i++) {
+    <span class="function">digitalWrite</span>(leds[i], <span class="keyword">HIGH</span>);
+    <span class="function">delay</span>(<span class="number">300</span>);
+    <span class="function">digitalWrite</span>(leds[i], <span class="keyword">LOW</span>);
+  }
+  
+  <span class="function">delay</span>(<span class="number">500</span>);  <span class="comment">// Pausa errepikatu aurretik</span>
+}                        </div>
+
+                        <div class="interactive-box warning">
+                            <strong>⚠️ Garrantzitsua:</strong> Beti erabili erresistentzia bat (220Ω) zure LEDarekin seriean, bai LEDa eta bai zure Arduinoa babesteko!
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="loadLesson('pinmodes')">← Atzera: Pin Moduak</button>
+                        <button class="btn btn-primary" onclick="loadLesson('buttons')">Hurrengoa: Botoiak →</button>
+                    </div>
+                </div>
+
+                <!-- Lesson: Buttons -->
+                <div id="lesson-buttons" class="lesson-section">
+                    <h1 class="lesson-title">Botoiak eta Sarrera</h1>
+                    <p class="lesson-subtitle">Irakurri botoi eta etengailuen sarrera</p>
+                    
+                    <div class="lesson-content">
+                        <h3>Nola Funtzionatzen dute Botoiek</h3>
+                        <p>Botoi bat etengailu sinple bat da. Sakatzen denean, bi hari konektatzen ditu eta korrontea pasatzen uzten du. Askatzen denean, deskonektatu egiten ditu.</p>
+
+                        <h3>Botoi bat Irakurtzen</h3>
+                        <p>Erabili <strong>digitalRead()</strong> botoi bat sakatuta dagoen egiaztatzeko:</p>
+                        
+                        <div class="code-label">Oinarrizko Botoi Irakurketa</div>
+                        <div class="code-example"><span class="keyword">int</span> buttonPin = <span class="number">2</span>;
+
+<span class="keyword">void</span> <span class="function">setup</span>() {
+  <span class="function">pinMode</span>(buttonPin, <span class="keyword">INPUT</span>);
+  <span class="function">Serial.begin</span>(<span class="number">9600</span>);  <span class="comment">// Hasi serieko komunikazioa</span>
+}
+
+<span class="keyword">void</span> <span class="function">loop</span>() {
+  <span class="keyword">int</span> buttonState = <span class="function">digitalRead</span>(buttonPin);
+  
+  <span class="keyword">if</span> (buttonState == <span class="keyword">HIGH</span>) {
+    <span class="function">Serial.println</span>(<span class="string">"Botoia sakatuta!"</span>);
+  }
+  
+  <span class="function">delay</span>(<span class="number">100</span>);  <span class="comment">// Atzerapen txikia azkarregi irakurtzea saihesteko</span>
+}                        </div>
+
+                        <h3>Botoi Bidez Kontrolatutako LEDa</h3>
+                        <p>Erabili botoi bat LED bat piztu eta itzaltzeko:</p>
+                        
+                        <div class="code-label">Botoiak LEDa Kontrolatzen du</div>
+                        <div class="code-example"><span class="keyword">int</span> buttonPin = <span class="number">2</span>;
+<span class="keyword">int</span> ledPin = <span class="number">13</span>;
+
+<span class="keyword">void</span> <span class="function">setup</span>() {
+  <span class="function">pinMode</span>(buttonPin, <span class="keyword">INPUT</span>);
+  <span class="function">pinMode</span>(ledPin, <span class="keyword">OUTPUT</span>);
+}
+
+<span class="keyword">void</span> <span class="function">loop</span>() {
+  <span class="keyword">int</span> buttonState = <span class="function">digitalRead</span>(buttonPin);
+  
+  <span class="comment">// Botoia sakatzen bada, piztu LEDa</span>
+  <span class="keyword">if</span> (buttonState == <span class="keyword">HIGH</span>) {
+    <span class="function">digitalWrite</span>(ledPin, <span class="keyword">HIGH</span>);
+  } <span class="keyword">else</span> {
+    <span class="function">digitalWrite</span>(ledPin, <span class="keyword">LOW</span>);
+  }
+}                        </div>
+
+                        <h3>Txandakatu LEDa Botoia Sakatuz (Behin Sakatu = Txandakatu)</h3>
+                        <p>Egin LEDa piztuta/itzalita mantentzea sakada bakar batekin:</p>
+                        
+                        <div class="code-label">Txandakatze Botoia Kodea</div>
+                        <div class="code-example"><span class="keyword">int</span> buttonPin = <span class="number">2</span>;
+<span class="keyword">int</span> ledPin = <span class="number">13</span>;
+<span class="keyword">boolean</span> ledState = <span class="keyword">false</span>;
+<span class="keyword">boolean</span> lastButtonState = <span class="keyword">false</span>;
+
+<span class="keyword">void</span> <span class="function">setup</span>() {
+  <span class="function">pinMode</span>(buttonPin, <span class="keyword">INPUT</span>);
+  <span class="function">pinMode</span>(ledPin, <span class="keyword">OUTPUT</span>);
+}
+
+<span class="keyword">void</span> <span class="function">loop</span>() {
+  <span class="keyword">boolean</span> buttonState = <span class="function">digitalRead</span>(buttonPin);
+  
+  <span class="comment">// Detektatu botoia lehen aldiz sakatzen denean</span>
+  <span class="keyword">if</span> (buttonState && !lastButtonState) {
+    ledState = !ledState;  <span class="comment">// Txandakatu LEDa</span>
+  }
+  
+  <span class="function">digitalWrite</span>(ledPin, ledState);
+  lastButtonState = buttonState;
+  <span class="function">delay</span>(<span class="number">50</span>);
+}                        </div>
+
+                        <div class="interactive-box success">
+                            <strong>✓ Pro Aholkua:</strong> Loop-eko delay() horrek "bouncing" (errebotea) saihesten laguntzen du - botoi bat sakatzean, seinale anitz bidali ditzake milisegundotan. Atzerapenak hau iragazten du!
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="loadLesson('led')">← Atzera: LED Proiektuak</button>
+                        <button class="btn btn-primary" onclick="loadLesson('project1')">Hurrengoa: Proiektuak →</button>
+                    </div>
+                </div>
+
+                <!-- Project 1: RGB LED -->
+                <div id="lesson-project1" class="lesson-section">
+                    <h1 class="lesson-title">🌈 Proiektua: RGB LED Kontrolagailua</h1>
+                    <p class="lesson-subtitle">Sortu milioika kolore LED bakarrarekin</p>
+                    
+                    <div class="lesson-content">
+                        <h3>Zer da RGB?</h3>
+                        <p>RGB Gorria (Red), Berdea (Green) eta Urdina (Blue) da. Kolore kanal bakoitzaren distira kontrolatuz, nahi duzun edozein kolore sor dezakezu! (Zure mugikorreko edo telebistako pantailak bezala)</p>
+
+                        <h3>Proiektuaren Helburua</h3>
+                        <p>Sortu programa bat kolore ezberdinen artean ziklo bat egiten duena, hiru LED pin bereizi kontrolatuz.</p>
+
+                        <h3>Behar Duzuna</h3>
+                        <ul>
+                            <li>Arduino plaka</li>
+                            <li>1 RGB LED (katodo komuna)</li>
+                            <li>3 erresistentzia (220Ω edo 470Ω)</li>
+                            <li>Protoboard-a eta hariak</li>
+                        </ul>
+
+                        <h3>Konexio Diagrama</h3>
+                        <div class="interactive-box">
+                            <strong>Pin Konexioak:</strong>
+                            <ul>
+                                <li><strong>9. Pina</strong> → LED Gorria (erresistentzia bidez)</li>
+                                <li><strong>10. Pina</strong> → LED Berdea (erresistentzia bidez)</li>
+                                <li><strong>11. Pina</strong> → LED Urdina (erresistentzia bidez)</li>
+                                <li><strong>GND</strong> → RGB LEDaren katodo komuna (hanka luzeena)</li>
+                            </ul>
+                        </div>
+
+                        <h3>Kode Osoa</h3>
+                        <div class="code-label">RGB LED Kolore Zikloa</div>
+                        <div class="code-example"><span class="comment">// RGB LED pinak (PWM pinak behar dira)</span>
+<span class="keyword">int</span> redPin = <span class="number">9</span>;
+<span class="keyword">int</span> greenPin = <span class="number">10</span>;
+<span class="keyword">int</span> bluePin = <span class="number">11</span>;
+
+<span class="keyword">void</span> <span class="function">setup</span>() {
+  <span class="function">pinMode</span>(redPin, <span class="keyword">OUTPUT</span>);
+  <span class="function">pinMode</span>(greenPin, <span class="keyword">OUTPUT</span>);
+  <span class="function">pinMode</span>(bluePin, <span class="keyword">OUTPUT</span>);
+}
+
+<span class="keyword">void</span> <span class="function">setColor</span>(<span class="keyword">int</span> red, <span class="keyword">int</span> green, <span class="keyword">int</span> blue) {
+  <span class="function">analogWrite</span>(redPin, red);
+  <span class="function">analogWrite</span>(greenPin, green);
+  <span class="function">analogWrite</span>(bluePin, blue);
+}
+
+<span class="keyword">void</span> <span class="function">loop</span>() {
+  <span class="comment">// Kolore puruak</span>
+  <span class="function">setColor</span>(<span class="number">255</span>, <span class="number">0</span>, <span class="number">0</span>);      <span class="comment">// Gorria</span>
+  <span class="function">delay</span>(<span class="number">1000</span>);
+  <span class="function">setColor</span>(<span class="number">0</span>, <span class="number">255</span>, <span class="number">0</span>);      <span class="comment">// Berdea</span>
+  <span class="function">delay</span>(<span class="number">1000</span>);
+  <span class="function">setColor</span>(<span class="number">0</span>, <span class="number">0</span>, <span class="number">255</span>);      <span class="comment">// Urdina</span>
+  <span class="function">delay</span>(<span class="number">1000</span>);
+
+  <span class="comment">// Kolore nahasiak</span>
+  <span class="function">setColor</span>(<span class="number">255</span>, <span class="number">255</span>, <span class="number">0</span>);    <span class="comment">// Horia</span>
+  <span class="function">delay</span>(<span class="number">1000</span>);
+  <span class="function">setColor</span>(<span class="number">255</span>, <span class="number">0</span>, <span class="number">255</span>);    <span class="comment">// Magenta</span>
+  <span class="function">delay</span>(<span class="number">1000</span>);
+  <span class="function">setColor</span>(<span class="number">0</span>, <span class="number">255</span>, <span class="number">255</span>);    <span class="comment">// Ziana</span>
+  <span class="function">delay</span>(<span class="number">1000</span>);
+  <span class="function">setColor</span>(<span class="number">255</span>, <span class="number">255</span>, <span class="number">255</span>);  <span class="comment">// Zuria</span>
+  <span class="function">delay</span>(<span class="number">1000</span>);
+  <span class="function">setColor</span>(<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>);        <span class="comment">// Itzalita</span>
+  <span class="function">delay</span>(<span class="number">500</span>);
+}                        </div>
+
+                        <div class="interactive-box success">
+                            <strong>✓ Erronka:</strong> Lor dezakezu RGB LEDa ostadar osoan zehar lausotzea? Saiatu kolore bat aldi berean pixkanaka aldatzen duten begiztak sortzen!
+                        </div>
+
+                        <h3>Kolore Erreferentzia (255, 255, 255)</h3>
+                        <ul>
+                            <li>Gorria: (255, 0, 0)</li>
+                            <li>Berdea: (0, 255, 0)</li>
+                            <li>Urdina: (0, 0, 255)</li>
+                            <li>Horia: (255, 255, 0)</li>
+                            <li>Magenta: (255, 0, 255)</li>
+                            <li>Ziana: (0, 255, 255)</li>
+                            <li>Zuria: (255, 255, 255)</li>
+                            <li>Laranja: (255, 165, 0)</li>
+                        </ul>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="loadLesson('buttons')">← Atzera: Botoiak</button>
+                        <button class="btn btn-primary" onclick="loadLesson('project2')">Hurrengoa: Semaforoa →</button>
+                    </div>
+                </div>
+
+                <!-- Project 2: Traffic Light -->
+                <div id="lesson-project2" class="lesson-section">
+                    <h1 class="lesson-title">🚦 Proiektua: Semaforo Sistema</h1>
+                    <p class="lesson-subtitle">Kontrolatu hiru LED benetako semaforo bat bezala</p>
+                    
+                    <div class="lesson-content">
+                        <h3>Proiektuaren Helburua</h3>
+                        <p>Sortu semaforo sistema bat gorri, hori eta berdetik pasatzen dena denboratze errealistarekin.</p>
+
+                        <h3>Behar Duzuna</h3>
+                        <ul>
+                            <li>Arduino plaka</li>
+                            <li>3 LED (gorria, horia, berdea)</li>
+                            <li>3 erresistentzia (220Ω)</li>
+                            <li>Protoboard-a eta hariak</li>
+                        </ul>
+
+                        <h3>Pin Konfigurazioa</h3>
+                        <div class="interactive-box">
+                            <ul>
+                                <li><strong>8. Pina</strong> → LED Gorria</li>
+                                <li><strong>9. Pina</strong> → LED Horia</li>
+                                <li><strong>10. Pina</strong> → LED Berdea</li>
+                                <li><strong>GND</strong> → LED hanka negatibo guztiak</li>
+                            </ul>
+                        </div>
+
+                        <h3>Semaforo Kode Osoa</h3>
+                        <div class="code-label">Semaforo Sistema</div>
+                        <div class="code-example"><span class="comment">// Definitu LED pinak</span>
+<span class="keyword">int</span> redPin = <span class="number">8</span>;
+<span class="keyword">int</span> yellowPin = <span class="number">9</span>;
+<span class="keyword">int</span> greenPin = <span class="number">10</span>;
+
+<span class="keyword">void</span> <span class="function">setup</span>() {
+  <span class="function">pinMode</span>(redPin, <span class="keyword">OUTPUT</span>);
+  <span class="function">pinMode</span>(yellowPin, <span class="keyword">OUTPUT</span>);
+  <span class="function">pinMode</span>(greenPin, <span class="keyword">OUTPUT</span>);
+}
+
+<span class="comment">// Itzali argi guztiak</span>
+<span class="keyword">void</span> <span class="function">allOff</span>() {
+  <span class="function">digitalWrite</span>(redPin, <span class="keyword">LOW</span>);
+  <span class="function">digitalWrite</span>(yellowPin, <span class="keyword">LOW</span>);
+  <span class="function">digitalWrite</span>(greenPin, <span class="keyword">LOW</span>);
+}
+
+<span class="comment">// Argi gorria: Gelditu</span>
+<span class="keyword">void</span> <span class="function">redLight</span>() {
+  <span class="function">allOff</span>();
+  <span class="function">digitalWrite</span>(redPin, <span class="keyword">HIGH</span>);
+  <span class="function">delay</span>(<span class="number">5000</span>);  <span class="comment">// 5 segundo</span>
+}
+
+<span class="comment">// Argi horia: Prestatzeko</span>
+<span class="keyword">void</span> <span class="function">yellowLight</span>() {
+  <span class="function">allOff</span>();
+  <span class="function">digitalWrite</span>(yellowPin, <span class="keyword">HIGH</span>);
+  <span class="function">delay</span>(<span class="number">2000</span>);  <span class="comment">// 2 segundo</span>
+}
+
+<span class="comment">// Argi berdea: Aurrera</span>
+<span class="keyword">void</span> <span class="function">greenLight</span>() {
+  <span class="function">allOff</span>();
+  <span class="function">digitalWrite</span>(greenPin, <span class="keyword">HIGH</span>);
+  <span class="function">delay</span>(<span class="number">5000</span>);  <span class="comment">// 5 segundo</span>
+}
+
+<span class="keyword">void</span> <span class="function">loop</span>() {
+  <span class="function">greenLight</span>();   <span class="comment">// Aurrera 5 segundoz</span>
+  <span class="function">yellowLight</span>();  <span class="comment">// Kontuz 2 segundoz</span>
+  <span class="function">redLight</span>();     <span class="comment">// Gelditu 5 segundoz</span>
+}                        </div>
+
+                        <div class="interactive-box">
+                            <strong>💡 Erabilitako Kontzeptu Nagusiak:</strong>
+                            <ul>
+                                <li><strong>Funtzioak:</strong> allOff(), redLight(), yellowLight(), greenLight()</li>
+                                <li><strong>digitalWrite():</strong> LEDak piztu eta itzaltzen ditu</li>
+                                <li><strong>delay():</strong> Denboratzea kontrolatzen du</li>
+                                <li><strong>Kode Berrerabilpena:</strong> allOff() funtzioak errepikapena saihesten du</li>
+                            </ul>
+                        </div>
+
+                        <h3>Erronka: Semaforo Aurreratua</h3>
+                        <p>Saiatu gehitzen:</p>
+                        <ul>
+                            <li>Argi hori kliskaria orduz kanpo</li>
+                            <li>Denboratze ezberdinak norabide ezberdinetarako</li>
+                            <li>Botoi bat argia eskuz kontrolatzeko</li>
+                        </ul>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="loadLesson('project1')">← Atzera: RGB LED</button>
+                        <button class="btn btn-primary" onclick="loadLesson('project3')">Hurrengoa: Tenperatura Monitorea →</button>
+                    </div>
+                </div>
+
+                <!-- Project 3: Temperature Monitor -->
+                <div id="lesson-project3" class="lesson-section">
+                    <h1 class="lesson-title">📈 Proiektua: Tenperatura Monitorea</h1>
+                    <p class="lesson-subtitle">Irakurri sentsore analogikoaren datuak eta bistaratu</p>
+                    
+                    <div class="lesson-content">
+                        <h3>Proiektuaren Helburua</h3>
+                        <p>Irakurri tenperatura datuak sentsore analogiko batetik (LM35 bezalakoa) eta bistaratu Serie Monitorearen bidez. Kontrolatu LED bat tenperatura mugen arabera.</p>
+
+                        <h3>Behar Duzuna</h3>
+                        <ul>
+                            <li>Arduino plaka</li>
+                            <li>LM35 tenperatura sentsorea (edo antzekoa)</li>
+                            <li>1 LED (aukerakoa, alarmarako)</li>
+                            <li>1 erresistentzia 220Ω (LEDrako)</li>
+                            <li>Protoboard-a eta hariak</li>
+                        </ul>
+
+                        <h3>Sentsore Konexioa</h3>
+                        <div class="interactive-box">
+                            <strong>LM35 Tenperatura Sentsorea:</strong>
+                            <ul>
+                                <li><strong>Ezkerreko pina (GND)</strong> → Arduino GND</li>
+                                <li><strong>Erdiko pina (OUT)</strong> → Arduino A0</li>
+                                <li><strong>Eskuineko pina (VCC)</strong> → Arduino 5V</li>
+                            </ul>
+                            <p style="margin-top: 10px;"><strong>LED:</strong> 13. Pina → LED → Erresistentzia → GND</p>
+                        </div>
+
+                        <h3>Tenperatura Monitore Kode Osoa</h3>
+                        <div class="code-label">Tenperatura Monitorizazio Sistema</div>
+                        <div class="code-example"><span class="keyword">int</span> tempSensorPin = <span class="keyword">A0</span>;
+<span class="keyword">int</span> alarmLedPin = <span class="number">13</span>;
+
+<span class="comment">// Tenperatura mugak (Celsiusetan)</span>
+<span class="keyword">float</span> tempHigh = <span class="number">30</span>;    <span class="comment">// Alarma 30°C-tik gora</span>
+<span class="keyword">float</span> tempLow = <span class="number">15</span>;     <span class="comment">// Alarma 15°C-tik behera</span>
+
+<span class="keyword">void</span> <span class="function">setup</span>() {
+  <span class="function">Serial.begin</span>(<span class="number">9600</span>);       <span class="comment">// Hasi seriea 9600 baudiotan</span>
+  <span class="function">pinMode</span>(alarmLedPin, <span class="keyword">OUTPUT</span>);
+}
+
+<span class="comment">// Bihurtu sentsore irakurketa tenperaturara (Celsius)</span>
+<span class="keyword">float</span> <span class="function">readTemperature</span>() {
+  <span class="keyword">int</span> sensorValue = <span class="function">analogRead</span>(tempSensorPin);
+  <span class="comment">// LM35: 0-5V mapatzen da 0-500°C-ra (50mV gradu bakoitzeko)</span>
+  <span class="keyword">float</span> voltage = sensorValue * <span class="number">5.0</span> / <span class="number">1023.0</span>;
+  <span class="keyword">float</span> temperature = voltage * <span class="number">100.0</span>;
+  <span class="keyword">return</span> temperature;
+}
+
+<span class="keyword">void</span> <span class="function">loop</span>() {
+  <span class="comment">// Irakurri tenperatura</span>
+  <span class="keyword">float</span> temp = <span class="function">readTemperature</span>();
+  
+  <span class="comment">// Inprimatu Serie Monitorera</span>
+  <span class="function">Serial.print</span>(<span class="string">"Tenperatura: "</span>);
+  <span class="function">Serial.print</span>(temp);
+  <span class="function">Serial.println</span>(<span class="string">" C"</span>);
+  
+  <span class="comment">// Egiaztatu tenperatura eta kontrolatu LEDa</span>
+  <span class="keyword">if</span> (temp > tempHigh || temp < tempLow) {
+    <span class="function">digitalWrite</span>(alarmLedPin, <span class="keyword">HIGH</span>);  <span class="comment">// Alarma piztu</span>
+    <span class="function">Serial.println</span>(<span class="string">"⚠️ KONTUZ: Tenperatura mugarik kanpo!"</span>);
+  } <span class="keyword">else</span> {
+    <span class="function">digitalWrite</span>(alarmLedPin, <span class="keyword">LOW</span>);   <span class="comment">// Normala</span>
+  }
+  
+  <span class="function">delay</span>(<span class="number">1000</span>);  <span class="comment">// Irakurri segundoro</span>
+}                        </div>
+
+                        <h3>Serieko Komunikazioa Ulertzen</h3>
+                        <p><strong>Serial.println()</strong>-ek datuak zure ordenagailura bidaltzen ditu, monitorizatu ahal izateko!</p>
+                        
+                        <div class="code-label">Serie Funtzioak</div>
+                        <div class="code-example"><span class="function">Serial.begin</span>(<span class="number">9600</span>);        <span class="comment">// Hasi seriea, 9600 baud tasa</span>
+<span class="function">Serial.print</span>(<span class="string">"Kaixo"</span>);    <span class="comment">// Inprimatu lerro-jauzi gabe</span>
+<span class="function">Serial.println</span>(<span class="string">"Mundua"</span>);  <span class="comment">// Inprimatu lerro-jauziarekin</span>
+<span class="function">Serial.println</span>(temperature);  <span class="comment">// Inprimatu aldagaiaren balioa</span>                        </div>
+
+                        <div class="interactive-box success">
+                            <strong>✓ Nola ikusi Serie Monitorea:</strong>
+                            <ol>
+                                <li>Kargatu zure kodea Arduinora</li>
+                                <li>Klikatu Tools → Serial Monitor (Ctrl+Shift+M)</li>
+                                <li>Ziurtatu baud tasa 9600 dela</li>
+                                <li>Ikusi zure tenperatura datuak iristen!</li>
+                            </ol>
+                        </div>
+
+                        <h3>Ideia Aurreratuak</h3>
+                        <ul>
+                            <li>Bistaratu tenperatura LCD pantaila batean</li>
+                            <li>Erregistratu tenperatura maximo eta minimoak</li>
+                            <li>Sortu alarma maila anitz (abisua, kritikoa)</li>
+                            <li>Gorde tenperatura datuak SD txartel batean erregistrorako</li>
+                        </ul>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="loadLesson('project2')">← Atzera: Semaforoa</button>
+                        <button class="btn btn-primary" onclick="loadLesson('intro')">Hasi Berriro</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const lessons = [
+            'intro', 'variables', 'operators', 'functions',
+            'ifelse', 'loops', 'arrays', 'pinmodes',
+            'led', 'buttons', 'project1', 'project2', 'project3'
+        ];
+
+        function loadLesson(lessonId) {
+            // Hide all lessons
+            document.querySelectorAll('.lesson-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Show selected lesson
+            document.getElementById(`lesson-${lessonId}`).classList.add('active');
+
+            // Update sidebar
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Find the nav item that matches and set active (logic simplified for this structure)
+            const navItems = document.querySelectorAll('.nav-item');
+            // This assumes the order in sidebar matches the lessons array order mostly, 
+            // but safer to rely on user click target logic or explicit ID matching.
+            // For this specific app structure, we can just rely on the onclick adding active class:
+            // But since this function is called, let's re-highlight based on lessonId map if needed.
+            // For now, let's just let the UI update based on the clicked element if event is passed,
+            // or iterate to find the one with the correct onclick.
+            
+            navItems.forEach(item => {
+                 if(item.getAttribute('onclick').includes(lessonId)) {
+                     item.classList.add('active');
+                 }
+            });
+
+            // Update progress
+            const progress = ((lessons.indexOf(lessonId) + 1) / lessons.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            // Scroll to top
+            document.querySelector('.content').scrollTop = 0;
+            
+            // Update Header Title (Optional refinement)
+            // const titles = { 'intro': 'Arduinorekin Hasten', ... } 
+            // document.getElementById('lessonTitle').innerText = ...
+        }
+
+        function checkQuiz(questionName, correctAnswer, feedbackText) {
+            const selected = document.querySelector(`input[name="${questionName}"]:checked`);
+            const feedback = document.querySelector(`input[name="${questionName}"]`).closest('.quiz-question').querySelector('.quiz-feedback');
+            
+            if (!selected) {
+                feedback.textContent = 'Mesedez, aukeratu erantzun bat!';
+                feedback.classList.add('show', 'incorrect');
+                return;
+            }
+
+            if (selected.value === correctAnswer) {
+                feedback.textContent = feedbackText;
+                feedback.classList.remove('incorrect');
+                feedback.classList.add('show', 'correct');
+            } else {
+                feedback.textContent = 'Ez da zuzena. Saiatu berriro!';
+                feedback.classList.remove('correct');
+                feedback.classList.add('show', 'incorrect');
+            }
+        }
+
+        // Initialize progress
+        document.getElementById('progressFill').style.width = (1 / lessons.length * 100) + '%';
+    </script>
+</body>
+</html>
